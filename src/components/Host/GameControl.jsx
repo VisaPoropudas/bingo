@@ -631,10 +631,12 @@ const GameControl = ({ gameId }) => {
           zIndex: 9999,
           display: 'flex',
           flexDirection: 'column',
-          justifyContent: 'center',
+          justifyContent: 'flex-start',
           alignItems: 'center',
-          padding: '2rem',
-          overflow: 'auto'
+          padding: '1rem',
+          paddingTop: '4.5rem',
+          overflow: 'auto',
+          boxSizing: 'border-box'
         }}>
           {/* Fullscreen toggle button */}
           <button
@@ -702,12 +704,12 @@ const GameControl = ({ gameId }) => {
           {/* Game name */}
           <h1 style={{
             color: '#DAA520',
-            fontSize: '3rem',
+            fontSize: 'clamp(1.5rem, 5vw, 3rem)',
             textAlign: 'center',
-            marginBottom: '2rem',
+            marginBottom: '1rem',
             textShadow: '2px 2px 4px rgba(0,0,0,0.5)',
             fontWeight: 'bold',
-            maxWidth: '50%'
+            maxWidth: '80%'
           }}>
             {game.name}
           </h1>
@@ -719,19 +721,19 @@ const GameControl = ({ gameId }) => {
               background: 'rgba(30, 58, 95, 0.8)',
               backdropFilter: 'blur(10px)',
               borderRadius: '24px',
-              padding: '3rem',
-              marginBottom: '2rem',
+              padding: 'clamp(1rem, 3vw, 3rem)',
+              marginBottom: '1rem',
               border: '3px solid #DAA520',
               boxShadow: '0 20px 60px rgba(0,0,0,0.5)',
               display: 'flex',
               flexDirection: 'column',
               alignItems: 'center',
-              maxWidth: '600px'
+              maxWidth: '90%'
             }}>
               <h2 style={{
                 color: '#DAA520',
-                fontSize: '2.5rem',
-                marginBottom: '1.5rem',
+                fontSize: 'clamp(1.5rem, 4vw, 2.5rem)',
+                marginBottom: 'clamp(0.75rem, 2vw, 1.5rem)',
                 fontWeight: 'bold',
                 textAlign: 'center'
               }}>
@@ -740,13 +742,13 @@ const GameControl = ({ gameId }) => {
 
               <div style={{
                 background: 'white',
-                padding: '2rem',
+                padding: 'clamp(1rem, 3vw, 2rem)',
                 borderRadius: '16px',
-                marginBottom: '1.5rem'
+                marginBottom: 'clamp(0.75rem, 2vw, 1.5rem)'
               }}>
                 <QRCodeSVG
                   value="https://visan-bingo.web.app"
-                  size={280}
+                  size={Math.min(280, window.innerWidth * 0.35, window.innerHeight * 0.35)}
                   level="M"
                   includeMargin={true}
                 />
@@ -754,9 +756,9 @@ const GameControl = ({ gameId }) => {
 
               <div style={{
                 color: 'white',
-                fontSize: '1.5rem',
+                fontSize: 'clamp(1rem, 2.5vw, 1.5rem)',
                 textAlign: 'center',
-                marginBottom: '1rem',
+                marginBottom: 'clamp(0.5rem, 1.5vw, 1rem)',
                 fontWeight: '600'
               }}>
                 visan-bingo.web.app
@@ -764,7 +766,7 @@ const GameControl = ({ gameId }) => {
 
               <div style={{
                 color: '#DAA520',
-                fontSize: '1.1rem',
+                fontSize: 'clamp(0.9rem, 2vw, 1.1rem)',
                 textAlign: 'center',
                 lineHeight: 1.6
               }}>
@@ -777,21 +779,21 @@ const GameControl = ({ gameId }) => {
             <div style={{
               background: 'white',
               borderRadius: '50%',
-              minWidth: '350px',
-              minHeight: '350px',
-              width: '350px',
-              height: '350px',
-              maxWidth: '350px',
-              maxHeight: '350px',
+              minWidth: 'clamp(160px, 25vmin, 240px)',
+              minHeight: 'clamp(160px, 25vmin, 240px)',
+              width: 'clamp(160px, 25vmin, 240px)',
+              height: 'clamp(160px, 25vmin, 240px)',
+              maxWidth: 'clamp(160px, 25vmin, 240px)',
+              maxHeight: 'clamp(160px, 25vmin, 240px)',
               display: 'flex',
               flexDirection: 'column',
               justifyContent: 'center',
               alignItems: 'center',
-              marginBottom: '2rem',
-              boxShadow: '0 20px 60px rgba(0,0,0,0.5), 0 0 0 8px #DAA520',
+              marginBottom: '0.5rem',
+              boxShadow: '0 15px 45px rgba(0,0,0,0.5), 0 0 0 5px #DAA520',
               flexShrink: 0
             }}>
-              <div style={{ fontSize: '6rem', fontWeight: 'bold', color: '#1e3a5f', lineHeight: 1 }}>
+              <div style={{ fontSize: 'clamp(2rem, 10vmin, 4.5rem)', fontWeight: 'bold', color: '#1e3a5f', lineHeight: 1 }}>
                 {currentBall || calledBalls[calledBalls.length - 1]}
               </div>
             </div>
@@ -805,47 +807,47 @@ const GameControl = ({ gameId }) => {
               background: ballsRemaining === 0 ? '#666' : 'linear-gradient(135deg, #DAA520 0%, #B8860B 100%)',
               border: 'none',
               color: ballsRemaining === 0 ? '#999' : '#0A1929',
-              padding: '1.25rem 2.5rem',
-              fontSize: '1.75rem',
+              padding: 'clamp(0.75rem, 2vmin, 1rem) clamp(1.5rem, 4vmin, 2rem)',
+              fontSize: 'clamp(1.1rem, 3vmin, 1.5rem)',
               fontWeight: 'bold',
-              borderRadius: '16px',
+              borderRadius: '12px',
               cursor: ballsRemaining === 0 ? 'not-allowed' : 'pointer',
-              marginBottom: '2rem',
-              boxShadow: ballsRemaining === 0 ? 'none' : '0 8px 24px rgba(218, 165, 32, 0.4)',
+              marginBottom: '0.75rem',
+              boxShadow: ballsRemaining === 0 ? 'none' : '0 6px 18px rgba(218, 165, 32, 0.4)',
               transition: 'all 0.3s ease',
               display: 'flex',
               alignItems: 'center',
-              gap: '0.75rem'
+              gap: '0.5rem'
             }}
             onMouseEnter={(e) => {
               if (ballsRemaining > 0) {
                 e.target.style.transform = 'scale(1.05)';
-                e.target.style.boxShadow = '0 12px 32px rgba(218, 165, 32, 0.6)';
+                e.target.style.boxShadow = '0 8px 24px rgba(218, 165, 32, 0.6)';
               }
             }}
             onMouseLeave={(e) => {
               if (ballsRemaining > 0) {
                 e.target.style.transform = 'scale(1)';
-                e.target.style.boxShadow = '0 8px 24px rgba(218, 165, 32, 0.4)';
+                e.target.style.boxShadow = '0 6px 18px rgba(218, 165, 32, 0.4)';
               }
             }}
           >
-            <CircleFill size={28} /> ARVO PALLO
+            <CircleFill size={20} /> ARVO PALLO
           </button>
 
           {/* Recent 10 balls */}
           <div style={{
             background: 'rgba(30, 58, 95, 0.6)',
             backdropFilter: 'blur(10px)',
-            borderRadius: '20px',
-            padding: '1.5rem 2rem',
+            borderRadius: '16px',
+            padding: 'clamp(0.75rem, 2vmin, 1.25rem)',
             minWidth: '60%',
             border: '2px solid rgba(218, 165, 32, 0.4)'
           }}>
             <h3 style={{
               color: '#DAA520',
-              fontSize: '1.75rem',
-              marginBottom: '1.25rem',
+              fontSize: 'clamp(1.1rem, 3vmin, 1.5rem)',
+              marginBottom: 'clamp(0.5rem, 1.5vmin, 1rem)',
               textAlign: 'center',
               fontWeight: 'bold'
             }}>
@@ -854,7 +856,7 @@ const GameControl = ({ gameId }) => {
             <div style={{
               display: 'grid',
               gridTemplateColumns: 'repeat(5, 1fr)',
-              gap: '1rem',
+              gap: 'clamp(0.5rem, 1.5vmin, 0.75rem)',
               justifyItems: 'center'
             }}>
               {calledBalls.slice(-11, -1).reverse().map((ball, index) => (
@@ -863,20 +865,20 @@ const GameControl = ({ gameId }) => {
                   style={{
                     background: 'white',
                     borderRadius: '50%',
-                    minWidth: '100px',
-                    minHeight: '100px',
-                    width: '100px',
-                    height: '100px',
-                    maxWidth: '100px',
-                    maxHeight: '100px',
+                    minWidth: 'clamp(60px, 12vmin, 85px)',
+                    minHeight: 'clamp(60px, 12vmin, 85px)',
+                    width: 'clamp(60px, 12vmin, 85px)',
+                    height: 'clamp(60px, 12vmin, 85px)',
+                    maxWidth: 'clamp(60px, 12vmin, 85px)',
+                    maxHeight: 'clamp(60px, 12vmin, 85px)',
                     display: 'flex',
                     justifyContent: 'center',
                     alignItems: 'center',
-                    fontSize: '2rem',
+                    fontSize: 'clamp(1.1rem, 4vmin, 1.6rem)',
                     fontWeight: 'bold',
                     color: '#1e3a5f',
-                    boxShadow: '0 4px 12px rgba(0,0,0,0.3)',
-                    border: '3px solid #DAA520',
+                    boxShadow: '0 3px 8px rgba(0,0,0,0.3)',
+                    border: '2px solid #DAA520',
                     flexShrink: 0
                   }}
                 >
@@ -887,9 +889,9 @@ const GameControl = ({ gameId }) => {
                 <div style={{
                   gridColumn: '1 / -1',
                   color: '#DAA520',
-                  fontSize: '1.5rem',
+                  fontSize: 'clamp(1rem, 2.5vmin, 1.5rem)',
                   textAlign: 'center',
-                  padding: '2rem'
+                  padding: 'clamp(1rem, 3vmin, 2rem)'
                 }}>
                   -
                 </div>
@@ -900,8 +902,8 @@ const GameControl = ({ gameId }) => {
           {/* Stats */}
           <div style={{
             color: '#DAA520',
-            fontSize: '1.25rem',
-            marginTop: '1.5rem',
+            fontSize: 'clamp(0.9rem, 2.5vmin, 1.1rem)',
+            marginTop: 'clamp(0.5rem, 1.5vmin, 1rem)',
             textAlign: 'center',
             fontWeight: '600'
           }}>
