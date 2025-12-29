@@ -1,9 +1,10 @@
 import { useState, useEffect } from 'react';
-import { collection, query, where, getDocs } from 'firebase/firestore';
+import { collection, query, where, getDocs, doc, deleteDoc, getDocs as getSubDocs } from 'firebase/firestore';
 import { db } from '../../firebase/config';
 import { useAuth } from '../../contexts/AuthContext';
 import CreateGame from './CreateGame';
 import GameControl from './GameControl';
+import { TrashFill } from 'react-bootstrap-icons';
 import './Host.css';
 
 const HostDashboard = () => {
@@ -40,6 +41,35 @@ const HostDashboard = () => {
     setShowCreateGame(false);
     setSelectedGame(gameId);
     loadGames();
+  };
+
+  const handleDeleteGame = async (gameId, gameName) => {
+    if (!window.confirm(`Haluatko varmasti poistaa pelin "${gameName}"?\n\nTämä poistaa pelin ja kaikki siihen liittyvät ruudukot pysyvästi.`)) {
+      return;
+    }
+
+    try {
+      // Delete all cards in the game's subcollection
+      const cardsRef = collection(db, 'games', gameId, 'cards');
+      const cardsSnapshot = await getSubDocs(cardsRef);
+
+      const deletePromises = cardsSnapshot.docs.map(cardDoc =>
+        deleteDoc(doc(db, 'games', gameId, 'cards', cardDoc.id))
+      );
+
+      await Promise.all(deletePromises);
+
+      // Delete the game document
+      await deleteDoc(doc(db, 'games', gameId));
+
+      // Reload games list
+      await loadGames();
+
+      alert('Peli poistettu onnistuneesti');
+    } catch (error) {
+      console.error('Error deleting game:', error);
+      alert('Pelin poistaminen epäonnistui: ' + error.message);
+    }
   };
 
   if (selectedGame) {
@@ -104,12 +134,23 @@ const HostDashboard = () => {
                 <p>Ruudukoita: {game.maxCards}</p>
                 <p>Luotu: {new Date(game.createdAt).toLocaleDateString('fi-FI')}</p>
               </div>
-              <button
-                className="btn btn-secondary"
-                onClick={() => setSelectedGame(game.id)}
-              >
-                Avaa peli
-              </button>
+              <div style={{ display: 'flex', gap: '0.5rem' }}>
+                <button
+                  className="btn btn-secondary"
+                  onClick={() => setSelectedGame(game.id)}
+                  style={{ flex: 1 }}
+                >
+                  Avaa peli
+                </button>
+                <button
+                  className="btn btn-danger"
+                  onClick={() => handleDeleteGame(game.id, game.name)}
+                  title="Poista peli"
+                  style={{ padding: '0.5rem 1rem' }}
+                >
+                  <TrashFill size={16} />
+                </button>
+              </div>
             </div>
           ))}
 
