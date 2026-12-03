@@ -3,6 +3,7 @@ import { doc, getDoc, updateDoc, arrayUnion, collection, getDocs } from 'firebas
 import { db } from '../../firebase/config';
 import { drawBall, checkWin, getMaxCardsPerPlayer, CARDS_PER_PLAYER_OPTIONS } from '../../utils/bingoUtils';
 import { Scanner } from '@yudiel/react-qr-scanner';
+import { celebrateWin } from '../../utils/celebrate';
 import { generateBingoCardsPDF, downloadPDF } from '../../utils/pdfGenerator';
 import { CircleFill, CheckCircleFill, CameraFill, PrinterFill, TvFill, ArrowsFullscreen, FullscreenExit } from 'react-bootstrap-icons';
 import { QRCodeSVG } from 'qrcode.react';
@@ -154,6 +155,7 @@ const GameControl = ({ gameId }) => {
             cardId: cardId,
             ...result
           });
+          if (result.hasWin) celebrateWin();
 
           setShowScanner(false);
           return;
@@ -178,6 +180,7 @@ const GameControl = ({ gameId }) => {
         cardId: cardId,
         ...result
       });
+      if (result.hasWin) celebrateWin();
 
       // Sulje skanneri jos se oli auki
       setShowScanner(false);
@@ -473,6 +476,7 @@ const GameControl = ({ gameId }) => {
           }}>
             <Scanner
               onScan={handleQRScan}
+              sound={false}
               onError={(error) => console.error('QR Scanner error:', error)}
               constraints={{
                 facingMode: 'environment'
