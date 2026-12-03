@@ -7,6 +7,14 @@ import GameControl from './GameControl';
 import { TrashFill } from 'react-bootstrap-icons';
 import './Host.css';
 
+// Luontipäivä ilman kellonaikaa; puuttuva päivämäärä lajitellaan viimeiseksi
+const createdDay = (game) => new Date(game.createdAt).setHours(0, 0, 0, 0) || 0;
+
+// Uusin päivä ensin, saman päivän pelit nimen mukaan
+const compareGames = (a, b) =>
+  createdDay(b) - createdDay(a) ||
+  (a.name || '').localeCompare(b.name || '', 'fi', { numeric: true });
+
 const HostDashboard = () => {
   const { currentUser } = useAuth();
   const [games, setGames] = useState([]);
@@ -29,7 +37,7 @@ const HostDashboard = () => {
         id: doc.id,
         ...doc.data()
       }));
-      setGames(gamesData);
+      setGames(gamesData.sort(compareGames));
       setLoading(false);
     } catch (error) {
       console.error('Error loading games:', error);
