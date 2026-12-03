@@ -2,12 +2,22 @@ import { useState, useEffect } from 'react';
 import { doc, getDoc, updateDoc, collection, getDocs, query, where, addDoc } from 'firebase/firestore';
 import { db } from '../../firebase/config';
 import { useAuth } from '../../contexts/AuthContext';
+import { getMaxCardsPerPlayer } from '../../utils/bingoUtils';
 import BingoCard from './BingoCard';
 import { QRCodeSVG } from 'qrcode.react';
 import { useSwipeable } from 'react-swipeable';
 import { Container, Card, Button, Badge, Alert } from 'react-bootstrap';
 import { QrCodeScan } from 'react-bootstrap-icons';
 import './Player.css';
+
+// Pelaajan omat merkinnät: { [cardId]: ['B-5', ...] }
+const loadMarks = (storageKey) => {
+  try {
+    return JSON.parse(localStorage.getItem(storageKey)) || {};
+  } catch {
+    return {};
+  }
+};
 
 const PlayGame = ({ gameId, onLeaveGame }) => {
   const { currentUser } = useAuth();
@@ -17,6 +27,30 @@ const PlayGame = ({ gameId, onLeaveGame }) => {
   const [loading, setLoading] = useState(true);
   const [requestedCards, setRequestedCards] = useState(false);
   const [isTransitioning, setIsTransitioning] = useState(false);
+
+  // Merkinnät säilytetään täällä, koska BingoCard luodaan uudelleen korttia vaihdettaessa
+  const marksKey = `bingo-marks-${gameId}-${currentUser.uid}`;
+  const [marksByCard, setMarksByCard] = useState(() => loadMarks(marksKey));
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(marksKey, JSON.stringify(marksByCard));
+    } catch (error) {
+      console.error('Error saving marks:', error);
+    }
+  }, [marksKey, marksByCard]);
+
+  const toggleMark = (cardId, ballName) => {
+    setMarksByCard(prev => {
+      const marks = prev[cardId] || [];
+      return {
+        ...prev,
+        [cardId]: marks.includes(ballName)
+          ? marks.filter(mark => mark !== ballName)
+          : [...marks, ballName]
+      };
+    });
+  };
 
   useEffect(() => {
     loadGame();
@@ -61,6 +95,24 @@ const PlayGame = ({ gameId, onLeaveGame }) => {
     try {
       setRequestedCards(true);
       setLoading(true);
+
+      // Tarkista raja tuoreesta datasta: pitäjä on voinut muuttaa sitä,
+      // tai pelaaja on voinut ottaa ruudukoita toisella laitteella
+      const [gameDoc, ownCardsSnapshot] = await Promise.all([
+        getDoc(doc(db, 'games', gameId)),
+        getDocs(query(
+          collection(db, 'games', gameId, 'cards'),
+          where('assignedTo', '==', currentUser.uid)
+        ))
+      ]);
+      const maxCards = getMaxCardsPerPlayer(gameDoc.data());
+
+      if (ownCardsSnapshot.size + count > maxCards) {
+        alert(`Tässä pelissä saa olla enintään ${maxCards} ${maxCards === 1 ? 'ruudukko' : 'ruudukkoa'} pelaajaa kohden`);
+        setRequestedCards(false);
+        await loadGame();
+        return;
+      }
 
       // Hae vapaita kortteja
       const q = query(
@@ -176,7 +228,7 @@ const PlayGame = ({ gameId, onLeaveGame }) => {
               Valitse, kuinka monta ruudukkoa haluat peliin:
             </Card.Text>
             <div className="d-flex flex-wrap justify-content-center gap-2 mb-3">
-              {[1, 2, 3, 4, 5].map(count => (
+              {Array.from({ length: getMaxCardsPerPlayer(game) }, (_, i) => i + 1).map(count => (
                 <Button
                   key={count}
                   variant="primary"
@@ -283,6 +335,8 @@ const PlayGame = ({ gameId, onLeaveGame }) => {
             calledBalls={game.calledBalls || []}
             centerFree={game.centerFree}
             autoMark={game.autoMark !== false}
+            manualMarks={marksByCard[currentCard.id]}
+            onToggleMark={(ballName) => toggleMark(currentCard.id, ballName)}
           />
         </div>
       </div>

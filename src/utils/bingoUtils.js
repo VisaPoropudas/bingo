@@ -1,3 +1,10 @@
+// Pelaajakohtainen ruudukkoraja
+export const CARDS_PER_PLAYER_OPTIONS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+export const DEFAULT_CARDS_PER_PLAYER = 5; // Myös vanhoille peleille, joilla asetusta ei ole
+
+export const getMaxCardsPerPlayer = (game) =>
+  game?.maxCardsPerPlayer || DEFAULT_CARDS_PER_PLAYER;
+
 // BINGO-ruudukon generointi
 export const generateBingoCard = (cardId) => {
   const card = {

@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { doc, getDoc, updateDoc, arrayUnion, collection, getDocs } from 'firebase/firestore';
 import { db } from '../../firebase/config';
-import { drawBall, checkWin } from '../../utils/bingoUtils';
+import { drawBall, checkWin, getMaxCardsPerPlayer, CARDS_PER_PLAYER_OPTIONS } from '../../utils/bingoUtils';
 import { Scanner } from '@yudiel/react-qr-scanner';
 import { generateBingoCardsPDF, downloadPDF } from '../../utils/pdfGenerator';
 import { CircleFill, CheckCircleFill, CameraFill, PrinterFill, TvFill, ArrowsFullscreen, FullscreenExit } from 'react-bootstrap-icons';
@@ -100,6 +100,18 @@ const GameControl = ({ gameId }) => {
     } catch (error) {
       console.error('Error updating required lines:', error);
       alert('Linjojen määrän päivitys epäonnistui');
+    }
+  };
+
+  const handleUpdateMaxCardsPerPlayer = async (newValue) => {
+    try {
+      await updateDoc(doc(db, 'games', gameId), {
+        maxCardsPerPlayer: parseInt(newValue)
+      });
+      await loadGame();
+    } catch (error) {
+      console.error('Error updating max cards per player:', error);
+      alert('Ruudukkorajan päivitys epäonnistui');
     }
   };
 
@@ -537,6 +549,22 @@ const GameControl = ({ gameId }) => {
           <div className="setting-item">
             <span className="setting-label">Ruudukoita luotu:</span>
             <span className="setting-value">{game.maxCards}</span>
+          </div>
+          <div className="setting-item">
+            <label className="setting-label" htmlFor="maxCardsPerPlayer">
+              Ruudukoita enintään / pelaaja:
+            </label>
+            <select
+              id="maxCardsPerPlayer"
+              value={getMaxCardsPerPlayer(game)}
+              onChange={(e) => handleUpdateMaxCardsPerPlayer(e.target.value)}
+              disabled={game.status === 'finished'}
+              title="Muutos ei vaikuta jo jaettuihin ruudukoihin"
+            >
+              {CARDS_PER_PLAYER_OPTIONS.map(count => (
+                <option key={count} value={count}>{count}</option>
+              ))}
+            </select>
           </div>
         </div>
 

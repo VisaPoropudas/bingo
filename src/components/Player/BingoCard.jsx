@@ -1,9 +1,6 @@
-import { useState } from 'react';
 import './Player.css';
 
-const BingoCard = ({ card, calledBalls, centerFree, autoMark, onMarkCell }) => {
-  const [manualMarks, setManualMarks] = useState(new Set());
-
+const BingoCard = ({ card, calledBalls, centerFree, autoMark, manualMarks = [], onToggleMark }) => {
   const isCellMarked = (cell) => {
     if (centerFree && cell.isFreeSpace) return true;
 
@@ -15,7 +12,7 @@ const BingoCard = ({ card, calledBalls, centerFree, autoMark, onMarkCell }) => {
     }
 
     // Manuaalinen merkintä
-    return manualMarks.has(ballName);
+    return manualMarks.includes(ballName);
   };
 
   const handleCellClick = (cell) => {
@@ -34,19 +31,7 @@ const BingoCard = ({ card, calledBalls, centerFree, autoMark, onMarkCell }) => {
     }
 
     // Manuaalinen merkintä - pelaaja voi klikata numeroita
-    const newMarks = new Set(manualMarks);
-    if (newMarks.has(ballName)) {
-      // Poista merkintä
-      newMarks.delete(ballName);
-    } else {
-      // Lisää merkintä
-      newMarks.add(ballName);
-    }
-    setManualMarks(newMarks);
-
-    if (onMarkCell) {
-      onMarkCell(cell, !manualMarks.has(ballName));
-    }
+    onToggleMark?.(ballName);
   };
 
   // Järjestä solut ruudukoksi

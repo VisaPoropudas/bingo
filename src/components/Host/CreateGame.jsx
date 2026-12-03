@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { collection, addDoc, doc, setDoc } from 'firebase/firestore';
 import { db } from '../../firebase/config';
 import { useAuth } from '../../contexts/AuthContext';
-import { generateBingoCard } from '../../utils/bingoUtils';
+import { generateBingoCard, CARDS_PER_PLAYER_OPTIONS, DEFAULT_CARDS_PER_PLAYER } from '../../utils/bingoUtils';
 import './Host.css';
 
 // Generoi satunnainen 5-merkkinen ID (esim. K3X9M, B7Q2N)
@@ -31,6 +31,7 @@ const CreateGame = ({ onGameCreated }) => {
   });
   const [requiredLines, setRequiredLines] = useState(1);
   const [cardCount, setCardCount] = useState(50);
+  const [maxCardsPerPlayer, setMaxCardsPerPlayer] = useState(DEFAULT_CARDS_PER_PLAYER);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
@@ -72,7 +73,8 @@ const CreateGame = ({ onGameCreated }) => {
         status: 'waiting', // waiting, active, finished
         calledBalls: [],
         createdAt: new Date().toISOString(),
-        maxCards: cardCount
+        maxCards: cardCount,
+        maxCardsPerPlayer
       });
 
       // Generoi BINGO-kortit
@@ -141,6 +143,24 @@ const CreateGame = ({ onGameCreated }) => {
             max="1000"
             required
           />
+        </div>
+
+        <div className="form-group">
+          <label htmlFor="maxCardsPerPlayer">Ruudukoita enintään pelaajaa kohden</label>
+          <select
+            id="maxCardsPerPlayer"
+            value={maxCardsPerPlayer}
+            onChange={(e) => setMaxCardsPerPlayer(parseInt(e.target.value))}
+          >
+            {CARDS_PER_PLAYER_OPTIONS.map(count => (
+              <option key={count} value={count}>
+                {count} {count === 1 ? 'ruudukko' : 'ruudukkoa'}
+              </option>
+            ))}
+          </select>
+          <small style={{ display: 'block', marginTop: '0.5rem', color: '#666' }}>
+            Voit muuttaa tätä myöhemmin pelin asetuksista
+          </small>
         </div>
 
         <div className="form-group checkbox-group">
