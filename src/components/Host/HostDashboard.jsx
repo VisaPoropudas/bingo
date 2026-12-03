@@ -15,11 +15,20 @@ const compareGames = (a, b) =>
   createdDay(b) - createdDay(a) ||
   (a.name || '').localeCompare(b.name || '', 'fi', { numeric: true });
 
+const isFinished = (game) => game.status === 'finished';
+
+const GAME_FILTERS = [
+  { id: 'current', label: 'Nykyiset', matches: (game) => !isFinished(game), emptyText: 'Ei nykyisiä pelejä' },
+  { id: 'finished', label: 'Päättyneet', matches: isFinished, emptyText: 'Ei päättyneitä pelejä' },
+  { id: 'all', label: 'Kaikki', matches: () => true }
+];
+
 const HostDashboard = () => {
   const { currentUser } = useAuth();
   const [games, setGames] = useState([]);
   const [selectedGame, setSelectedGame] = useState(null);
   const [showCreateGame, setShowCreateGame] = useState(false);
+  const [filterId, setFilterId] = useState('current');
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -47,6 +56,7 @@ const HostDashboard = () => {
 
   const handleGameCreated = (gameId) => {
     setShowCreateGame(false);
+    setFilterId('current');
     setSelectedGame(gameId);
     loadGames();
   };
@@ -111,6 +121,9 @@ const HostDashboard = () => {
     );
   }
 
+  const activeFilter = GAME_FILTERS.find(filter => filter.id === filterId);
+  const visibleGames = games.filter(activeFilter.matches);
+
   return (
     <div className="host-dashboard">
       <div className="dashboard-header">
@@ -123,11 +136,27 @@ const HostDashboard = () => {
         </button>
       </div>
 
+      {!loading && games.length > 0 && (
+        <div className="d-flex flex-wrap gap-2 mb-4" role="group" aria-label="Suodata pelejä">
+          {GAME_FILTERS.map(filter => (
+            <button
+              key={filter.id}
+              type="button"
+              className={`btn ${filter.id === filterId ? 'btn-primary' : 'btn-outline-primary'}`}
+              aria-pressed={filter.id === filterId}
+              onClick={() => setFilterId(filter.id)}
+            >
+              {filter.label} ({games.filter(filter.matches).length})
+            </button>
+          ))}
+        </div>
+      )}
+
       {loading ? (
         <div className="loading">Ladataan pelejä...</div>
       ) : (
         <div className="games-grid">
-          {games.map(game => (
+          {visibleGames.map(game => (
             <div key={game.id} className="game-card">
               <div className="game-card-header">
                 <h3>{game.name}</h3>
@@ -161,6 +190,12 @@ const HostDashboard = () => {
               </div>
             </div>
           ))}
+
+          {games.length > 0 && visibleGames.length === 0 && (
+            <div className="no-games">
+              <p>{activeFilter.emptyText}</p>
+            </div>
+          )}
 
           {games.length === 0 && (
             <div className="no-games">
